@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPulse — Student Performance Analytics</title>
+    <meta name="description" content="EduPulse: AI-powered student performance prediction and intervention system for educators.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<!-- ===== LOGIN SCREEN ===== -->
+<div id="login-container" class="auth-wrapper">
+    <div class="auth-bg-orbs">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+        <div class="orb orb3"></div>
+    </div>
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo"><i class="fa-solid fa-chart-line"></i></div>
+            <h1>EduPulse</h1>
+            <p>AI-Powered Academic Performance Analytics</p>
+        </div>
+        <form id="login-form">
+            <div class="input-group">
+                <label><i class="fa-solid fa-envelope"></i> Faculty / Admin Email</label>
+                <input type="email" id="login-email" placeholder="professor@institution.edu" required>
+            </div>
+            <div class="input-group">
+                <label><i class="fa-solid fa-lock"></i> Password</label>
+                <input type="password" id="login-password" placeholder="••••••••" required>
+            </div>
+            <button type="submit" id="login-btn" class="btn-primary">
+                <span id="login-btn-text">Sign In</span>
+                <i class="fa-solid fa-arrow-right"></i>
+            </button>
+        </form>
+        <div id="login-error" class="error-msg hide"></div>
+    </div>
+</div>
+
+<!-- ===== TEACHER SETUP WIZARD ===== -->
+<div id="setup-container" class="auth-wrapper hide">
+    <div class="auth-bg-orbs">
+        <div class="orb orb1"></div>
+        <div class="orb orb2"></div>
+    </div>
+    <div class="auth-card">
+        <div class="auth-header">
+            <div class="brand-logo" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);">
+                <i class="fa-solid fa-sliders" style="color:#4f46e5;"></i>
+            </div>
+            <h2>Configure Session</h2>
+            <p>Select your class parameters to load the analytics engine</p>
+        </div>
+        <div class="input-group">
+            <label><i class="fa-solid fa-calendar-days"></i> Select Semester:</label>
+            <select id="wizard-semester">
+                <option value="" disabled selected>-- Choose Semester --</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label><i class="fa-solid fa-book"></i> Select Subject:</label>
+            <select id="wizard-subject" disabled>
+                <option value="" disabled selected>-- Choose Subject --</option>
+            </select>
+        </div>
+        <button id="launch-engine-btn" class="btn-primary" style="margin-top:1.5rem;" disabled>
+            <i class="fa-solid fa-rocket"></i> Launch Analytics Dashboard
+        </button>
+    </div>
+</div>
+
+<!-- ===== MAIN DASHBOARD ===== -->
+<div id="dashboard-container" class="dashboard-wrapper hide">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo-sm"><i class="fa-solid fa-chart-line"></i></div>
+            <span>EduPulse</span>
+        </div>
+
+        <div class="user-profile-widget">
+            <span id="desktop-role-badge" class="role-badge">Faculty Member</span>
+            <span id="session-username-display">Loading...</span>
+            <button id="logout-btn" class="btn-logout-sm">
+                <i class="fa-solid fa-power-off"></i> Sign Out
+            </button>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="#" class="nav-link active" id="nav-heatmap" onclick="switchTab('heatmap', this)">
+                <i class="fa-solid fa-grip"></i> Matrix Board &amp; Sim
+            </a>
+            <a href="#" class="nav-link" id="nav-analytics" onclick="switchTab('analytics', this)">
+                <i class="fa-solid fa-chart-bar"></i> Class Analytics
+            </a>
+            <a href="#" class="nav-link hide" id="nav-admin" onclick="switchTab('admin', this)">
+                <i class="fa-solid fa-sliders"></i> Head of the Department Control Hub
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="subject-tag" id="sidebar-subject-tag">— No Subject Loaded —</div>
+            <button id="sidebar-logout-btn" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+            </button>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <header class="content-header">
+            <div>
+                <h1 id="active-dashboard-title">Academic Cohort Analytics</h1>
+                <p id="active-dashboard-subtitle">Loading...</p>
+            </div>
+            <div class="header-actions">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="student-search" placeholder="Search students...">
+                </div>
+                <button id="filter-bottom-10" class="btn-outline-sm">
+                    <i class="fa-solid fa-triangle-exclamation"></i> Bottom 10%
+                </button>
+                <button id="show-all-btn" class="btn-outline-sm hide">
+                    <i class="fa-solid fa-list"></i> Show All
+                </button>
+            </div>
+        </header>
+
+        <section class="metrics-grid">
+            <div class="metric-card total">
+                <div class="metric-icon"><i class="fa-solid fa-users"></i></div>
+                <div><p id="metric-total">0</p><h3>Total Monitored</h3></div>
+            </div>
+            <div class="metric-card green">
+                <div class="metric-icon"><i class="fa-solid fa-circle-check"></i></div>
+                <div><p id="metric-green">0</p><h3>Safe Zone ≥80%</h3></div>
+            </div>
+            <div class="metric-card yellow">
+                <div class="metric-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                <div><p id="metric-yellow">0</p><h3>Watch Zone 50-79%</h3></div>
+            </div>
+            <div class="metric-card red">
+                <div class="metric-icon"><i class="fa-solid fa-circle-xmark"></i></div>
+                <div><p id="metric-red">0</p><h3>Critical Risk &lt;50%</h3></div>
+            </div>
+        </section>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- TAB: HEATMAP + SIMULATOR                   -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div id="tab-heatmap" class="tab-content active">
+            <div class="matrix-split-workspace">
+                <div class="grid-left-side">
+                    <div class="grid-card">
+                        <div class="card-header-flex" style="flex-wrap:wrap;gap:10px;">
+                            <h2><i class="fa-solid fa-border-all"></i> Batch Heatmap Matrix</h2>
+
+                        </div>
+                        <div id="heatmap-grid" class="heatmap-container-grid">
+                            <p class="placeholder-text">Loading student roster...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="simulator-right-side">
+                    <div class="grid-card">
+                        <h2><i class="fa-solid fa-microchip"></i> Live Simulator</h2>
+                        <div id="simulator-interactive-area" class="simulator-disabled">
+                            <div class="target-profile-bar">
+                                <div class="profile-info">
+                                    <h3 id="sim-student-name">No Student Selected</h3>
+                                    <p>Baseline: <strong id="sim-current-score">--</strong></p>
+                                </div>
+                                <div style="display:flex;gap:6px;margin-left:auto;">
+                                    <button id="edit-actuals-btn" class="btn-secondary-sm" style="background:#10b981;color:white;border:none;">
+                                        <i class="fa-solid fa-pen-to-square"></i> Edit CIE
+                                    </button>
+                                    <button id="view-profile-btn" class="btn-secondary-sm" style="background:#4f46e5;color:white;border:none;">
+                                        <i class="fa-solid fa-user-graduate"></i> Profile
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="simulator-control-group">
+                                <div class="slider-header">
+                                    <label><i class="fa-solid fa-bullseye"></i> Target Goal</label>
+                                    <span class="slider-val" id="target-score-display">40%</span>
+                                </div>
+                                <input type="range" id="sim-target-input" min="30" max="100" value="40" step="1">
+                            </div>
+
+                            <div class="simulator-control-group">
+                                <div class="slider-header">
+                                    <label><i class="fa-solid fa-user-clock"></i> Simulated Attendance</label>
+                                    <span class="slider-val" id="sim-attendance-val">--</span>
+                                </div>
+                                <input type="range" id="sim-attendance-slider" min="30" max="100" value="75" step="1">
+                                <span class="baseline-reference" id="base-attendance-display">Baseline: --</span>
+                            </div>
+
+                            <div class="simulator-control-group">
+                                <div class="slider-header">
+                                    <label><i class="fa-solid fa-book-open"></i> Weekly Study Hours</label>
+                                    <span class="slider-val" id="sim-study-val">--</span>
+                                </div>
+                                <input type="range" id="sim-study-hours-slider" min="2" max="35" value="10" step="1">
+                                <span class="baseline-reference" id="base-study-display">Baseline: --</span>
+                            </div>
+
+                            <div class="simulation-metrics-summary">
+                                <div class="sim-metric">
+                                    <small>Baseline</small>
+                                    <strong id="sim-baseline-display" style="color:#64748b;">--</strong>
+                                </div>
+                                <div style="color:#cbd5e1;"><i class="fa-solid fa-arrow-right"></i></div>
+                                <div class="sim-metric">
+                                    <small style="color:#4f46e5;">Simulated</small>
+                                    <strong id="sim-projected-score" style="color:#4f46e5;">--</strong>
+                                </div>
+                            </div>
+
+
+
+                            <div style="height:130px;position:relative;">
+                                <canvas id="trajectoryChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="simulator-hint" id="simulator-hint">
+                            <i class="fa-solid fa-hand-pointer" style="font-size:2rem;color:#cbd5e1;display:block;margin-bottom:0.75rem;"></i>
+                            Select a student card in the <strong>Heatmap Matrix</strong> to begin simulations.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- TAB: CLASS ANALYTICS                       -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div id="tab-analytics" class="tab-content hide">
+            <div class="grid-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 style="margin:0;"><i class="fa-solid fa-lightbulb"></i> Smart AI Insights</h2>
+                    <button class="btn btn-outline" onclick="generateStudyGroups()">
+                        <i class="fa-solid fa-users-viewfinder"></i> Generate Peer Groups (AI)
+                    </button>
+                </div>
+                <div id="insights-container" class="insights-list"></div>
+            </div>
+            <div class="analytics-charts-row">
+                <div class="grid-card chart-card">
+                    <h2><i class="fa-solid fa-chart-column"></i> Score Distribution</h2>
+                    <div class="chart-container"><canvas id="distributionChart"></canvas></div>
+                </div>
+                <div class="grid-card chart-card">
+                    <h2><i class="fa-solid fa-chart-pie"></i> Risk Breakdown</h2>
+                    <div class="chart-container donut-chart-container">
+                        <canvas id="donutChart"></canvas>
+                        <div class="donut-center-label">
+                            <span id="donut-avg">--</span><small>Avg Score</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="analytics-charts-row">
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-trophy" style="color:#f59e0b;"></i> Top 5 Performers</h2>
+                    <div id="top-performers-list" class="performer-list"></div>
+                </div>
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-fire" style="color:#ef4444;"></i> At-Risk Students</h2>
+                    <div id="at-risk-list" class="performer-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════ -->
+        <!-- TAB: ADMIN CONTROL HUB                     -->
+        <!-- ═══════════════════════════════════════════ -->
+        <div id="tab-admin" class="tab-content hide">
+
+            <!-- ── Global Session Control ── -->
+            <div class="admin-session-control" style="background: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); border-left: 4px solid #4f46e5;">
+                <div>
+                    <h3 style="margin: 0; color: #1e293b;"><i class="fa-solid fa-clock-rotate-left" style="color: #4f46e5;"></i> Active Academic Session</h3>
+                    <p style="margin: 5px 0 0 0; color: #64748b; font-size: 0.9rem;">Global context for all data shown in the system.</p>
+                </div>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="admin-session-input" class="adm-input" placeholder="e.g. 2026-Odd" style="margin: 0; width: 200px; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px;">
+                    <button class="btn-primary" style="padding: 10px 20px; border-radius: 6px; cursor: pointer; border: none;" onclick="updateActiveSession()"><i class="fa-solid fa-save"></i> Switch Session</button>
+                </div>
+            </div>
+
+            <!-- ── Stats Ribbon ── -->
+            <div class="admin-stats-ribbon">
+                <div class="admin-stat-card stat-indigo">
+                    <div class="admin-stat-icon icon-indigo"><i class="fa-solid fa-key"></i></div>
+                    <div>
+                        <div class="admin-stat-number" id="adm-stat-users">0</div>
+                        <div class="admin-stat-label">Global Logins</div>
+                    </div>
+                </div>
+                <div class="admin-stat-card stat-emerald">
+                    <div class="admin-stat-icon icon-emerald"><i class="fa-solid fa-chalkboard-user"></i></div>
+                    <div>
+                        <div class="admin-stat-number" id="adm-stat-teachers">0</div>
+                        <div class="admin-stat-label">Faculty Profiles</div>
+                    </div>
+                </div>
+                <div class="admin-stat-card stat-amber">
+                    <div class="admin-stat-icon icon-amber"><i class="fa-solid fa-book-open"></i></div>
+                    <div>
+                        <div class="admin-stat-number" id="adm-stat-subjects">0</div>
+                        <div class="admin-stat-label">Active Subjects</div>
+                    </div>
+                </div>
+                <div class="admin-stat-card stat-violet">
+                    <div class="admin-stat-icon icon-violet"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div>
+                        <div class="admin-stat-number" id="adm-stat-students">0</div>
+                        <div class="admin-stat-label">Roster Entries</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Sub-Tab Navigation Bar ── -->
+            <div class="admin-subtab-bar">
+                <button class="admin-subtab-btn active" id="ast-overview" onclick="switchAdminSubTab('overview', this)">
+                    <i class="fa-solid fa-globe"></i> Global Insights
+                </button>
+                <button class="admin-subtab-btn" id="ast-users" onclick="switchAdminSubTab('users', this)">
+                    <i class="fa-solid fa-user-shield"></i> User Management
+                </button>
+                <button class="admin-subtab-btn" id="ast-faculty" onclick="switchAdminSubTab('faculty', this)">
+                    <i class="fa-solid fa-id-card-clip"></i> Faculty Profiles
+                </button>
+                <button class="admin-subtab-btn" id="ast-mapper" onclick="switchAdminSubTab('mapper', this)">
+                    <i class="fa-solid fa-link"></i> Academic Mapper
+                </button>
+                <button class="admin-subtab-btn" id="ast-students" onclick="switchAdminSubTab('students', this)">
+                    <i class="fa-solid fa-users"></i> Student Roster
+                </button>
+                <button class="admin-subtab-btn" id="ast-mlaudit" onclick="switchAdminSubTab('mlaudit', this)">
+                    <i class="fa-solid fa-brain"></i> ML Audit
+                </button>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: GLOBAL INSIGHTS         -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content active" id="admin-sub-overview">
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-chart-pie" style="color:#6366f1;"></i> System-Wide ML Prediction Summary</h2>
+                    <div class="analytics-charts-row" style="align-items: center;">
+                        <div class="chart-container donut-chart-container" style="max-width: 300px; margin: 0 auto; min-height: 250px; position: relative;">
+                            <canvas id="globalDonutChart"></canvas>
+                        </div>
+                        <div class="global-stats-text" style="flex: 1; display: flex; flex-direction: column; justify-content: center; padding-left: 2rem;">
+                            <h3 style="margin-bottom: 1rem; color: #1e293b;"><i class="fa-solid fa-building-columns" style="color: #64748b; margin-right: 8px;"></i>Institution Risk Breakdown</h3>
+                            <div class="audit-summary-ribbon" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                                <div class="audit-summary-card audit-green" style="flex: 1; min-width: 120px;">
+                                    <div class="audit-summary-num" id="global-green-count">0</div>
+                                    <div class="audit-summary-label">🟢 Safe Zone</div>
+                                </div>
+                                <div class="audit-summary-card audit-yellow" style="flex: 1; min-width: 120px;">
+                                    <div class="audit-summary-num" id="global-yellow-count">0</div>
+                                    <div class="audit-summary-label">🟡 Watch Zone</div>
+                                </div>
+                                <div class="audit-summary-card audit-red" style="flex: 1; min-width: 120px;">
+                                    <div class="audit-summary-num" id="global-red-count">0</div>
+                                    <div class="audit-summary-label">🔴 Critical Zone</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-card" style="margin-top: 1.5rem;">
+                    <h2><i class="fa-solid fa-layer-group" style="color:#10b981;"></i> Cross-Department Curriculum Analytics</h2>
+                    <div class="audit-table-scroll">
+                        <table class="audit-results-table">
+                            <thead>
+                                <tr>
+                                    <th>Semester</th>
+                                    <th>Subject Name</th>
+                                    <th>Total Students</th>
+                                    <th>🟢 Safe</th>
+                                    <th>🟡 Watch</th>
+                                    <th>🔴 Critical</th>
+                                    <th>Avg Predicted Score</th>
+                                </tr>
+                            </thead>
+                            <tbody id="global-insights-tbody">
+                                <tr><td colspan="7" class="audit-empty-row"><i class="fa-solid fa-spinner fa-spin"></i> Loading system data...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: USER MANAGEMENT         -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content hide" id="admin-sub-users">
+                <div class="admin-two-col">
+                    <div class="grid-card">
+                        <h2><i class="fa-solid fa-user-plus" style="color:#4f46e5;"></i> Provision System Administrator</h2>
+                        <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Use this form strictly for creating global ADMIN accounts. To onboard a new faculty instructor, please use the <b>Faculty Profiles</b> tab.</p>
+                        <form id="admin-user-form">
+                            <input type="email" id="adm-user-email" class="adm-input" placeholder="Institutional Email Address" required>
+                            <input type="password" id="adm-user-password" class="adm-input" placeholder="Secure Password Phrase" required>
+                            <select id="adm-user-role" class="adm-input" style="background-color: #f8fafc; pointer-events: none;" readonly>
+                                <option value="ADMIN" selected>System Administrator (ADMIN)</option>
+                            </select>
+                            <button type="submit" class="adm-submit-btn btn-indigo">
+                                <i class="fa-solid fa-key"></i> Authorize Admin Access
+                            </button>
+                        </form>
+                    </div>
+                    <div class="grid-card">
+                        <div class="adm-list-header-row">
+                            <h2 style="border:none;padding:0;margin:0;"><i class="fa-solid fa-list" style="color:#64748b;"></i> Active User Accounts</h2>
+                            <button class="adm-refresh-btn" onclick="loadAdminConsoleEngine()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        </div>
+                        <div class="adm-list-panel">
+                            <div class="adm-list-panel-head"><i class="fa-solid fa-users"></i> Registered Users</div>
+                            <div class="adm-list-scroll" id="admin-users-list-box">
+                                <div class="adm-loading"><div class="adm-spinner"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: FACULTY PROFILES        -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content hide" id="admin-sub-faculty">
+                <div class="admin-two-col">
+                    <div class="grid-card">
+                        <h2><i class="fa-solid fa-id-card-clip" style="color:#10b981;"></i> Onboard Faculty Instructor</h2>
+                        <form id="admin-teacher-form">
+                            <input type="email" id="adm-teacher-email" class="adm-input" placeholder="Institutional Email Address" required>
+                            <input type="password" id="adm-teacher-password" class="adm-input" placeholder="Secure Login Password" required>
+                            <input type="text" id="adm-teacher-name" class="adm-input" placeholder="Full Professional Name" required>
+                            <input type="text" id="adm-teacher-dept" class="adm-input" placeholder="Department" required>
+                            <button type="submit" class="adm-submit-btn btn-emerald">
+                                <i class="fa-solid fa-user-tie"></i> Create Faculty Profile
+                            </button>
+                        </form>
+                    </div>
+                    <div class="grid-card">
+                        <div class="adm-list-header-row">
+                            <h2 style="border:none;padding:0;margin:0;"><i class="fa-solid fa-list" style="color:#64748b;"></i> Deployed Faculty Roster</h2>
+                            <button class="adm-refresh-btn" onclick="loadAdminConsoleEngine()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                        </div>
+                        <div class="adm-list-panel">
+                            <div class="adm-list-panel-head"><i class="fa-solid fa-chalkboard-user"></i> Faculty Members</div>
+                            <div class="adm-list-scroll" id="admin-teachers-list-box">
+                                <div class="adm-loading"><div class="adm-spinner"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: ACADEMIC MAPPER         -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content hide" id="admin-sub-mapper">
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-link" style="color:#6366f1;"></i> Academic Mapper — Instructor ↔ Subject Assignment</h2>
+                    <div class="mapper-layout">
+                        <div class="mapper-form-card" style="display:flex; flex-direction:column; gap:1.5rem;">
+                            <!-- ADD SUBJECT FORM -->
+                            <div>
+                                <h4 class="mapper-form-title"><i class="fa-solid fa-book" style="color:#10b981;"></i> Create New Subject</h4>
+                                <form id="admin-subject-form">
+                                    <input type="text" id="adm-subj-name" class="adm-input" placeholder="Subject Name (e.g. Machine Learning)" required>
+                                    <input type="number" id="adm-subj-sem" class="adm-input" placeholder="Semester (1-4)" min="1" max="4" required>
+                                    <button type="submit" class="adm-submit-btn btn-emerald" style="margin-top:0.5rem;">
+                                        <i class="fa-solid fa-plus"></i> Add Subject
+                                    </button>
+                                </form>
+                            </div>
+                            
+                            <hr style="border:1px solid #e2e8f0; margin:0;">
+                            
+                            <!-- ASSIGNMENT FORM -->
+                            <div>
+                                <h4 class="mapper-form-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:#6366f1;"></i> Configure Assignment</h4>
+                                <form id="admin-assignment-form">
+                                    <div class="mapper-step-row">
+                                        <div class="mapper-step-num">1</div>
+                                        <select id="adm-assign-teacher" class="adm-input mb-0" required>
+                                            <option value="" disabled selected>— Select Faculty Member —</option>
+                                        </select>
+                                    </div>
+                                    <div class="mapper-step-row">
+                                        <div class="mapper-step-num">2</div>
+                                        <select id="adm-assign-sem-filter" class="adm-input mb-0">
+                                            <option value="">— Filter by Semester (Optional) —</option>
+                                        </select>
+                                    </div>
+                                    <div class="mapper-step-row">
+                                        <div class="mapper-step-num">3</div>
+                                        <select id="adm-assign-subject" class="adm-input mb-0" required>
+                                            <option value="" disabled selected>— Select Course Subject —</option>
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="adm-submit-btn btn-violet" style="margin-top:1rem;">
+                                        <i class="fa-solid fa-link"></i> Create Assignment
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="adm-list-header-row" style="margin-bottom:0.75rem;">
+                                <h4 style="margin:0;font-size:0.95rem;font-weight:700;color:#1e293b;">
+                                    <i class="fa-solid fa-table-cells" style="color:#6366f1;margin-right:6px;"></i> Active Course Assignments
+                                </h4>
+                                <button class="adm-refresh-btn" onclick="loadAssignmentsList()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+                            </div>
+                            <div class="adm-list-panel">
+                                <div class="adm-list-panel-head"><i class="fa-solid fa-arrows-left-right"></i> Teacher ↔ Subject Mappings</div>
+                                <div class="adm-list-scroll" style="max-height:380px;" id="admin-assignments-list-box">
+                                    <div class="adm-loading"><div class="adm-spinner"></div></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: STUDENT ROSTER          -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content hide" id="admin-sub-students">
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-user-graduate" style="color:#6366f1;"></i> Student Roster Management</h2>
+                    <div class="roster-layout">
+                            <!-- Student Performance Directory -->
+                            <div class="adm-form-section" style="margin-top: 1rem;">
+                                <h4 class="adm-section-title"><i class="fa-solid fa-address-book" style="color:#6366f1;"></i> Student Performance Directory</h4>
+                                <div class="adm-list-panel">
+                                    <div class="adm-list-scroll" style="max-height: 400px;" id="admin-students-list-box">
+                                        <div class="adm-loading"><div class="adm-spinner"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Batch Upload CSV -->
+                            <div class="adm-form-section" style="margin-top: 1rem;">
+                                <h4 class="adm-section-title"><i class="fa-solid fa-file-csv" style="color:#10b981;"></i> Bulk Cohort Import (CSV)</h4>
+                                <form id="admin-upload-form" class="adm-upload-dropzone">
+                                    <input type="file" id="adm-upload-file" accept=".csv" style="display:none;">
+                                    <div class="adm-drop-area" onclick="document.getElementById('adm-upload-file').click()">
+                                        <i class="fa-solid fa-cloud-arrow-up fa-2x" style="color:#64748b; margin-bottom: 10px; display:block;"></i>
+                                        <span id="adm-file-name-display" style="font-weight:600; color:#475569;">Click to select CSV master roster</span>
+                                        <div style="font-size:0.75rem; color:#94a3b8; margin-top:5px;">Required: Student_ID, Student_Name, Semester, UG_Percentage, etc.</div>
+                                    </div>
+                                    <button type="submit" id="btn-admin-upload" class="adm-submit-btn btn-emerald" style="margin-top: 1rem;">
+                                        <i class="fa-solid fa-upload"></i> Process CSV Stream
+                                    </button>
+                                </form>
+                            </div>
+                            
+
+                            
+                            <!-- Import History & Rollback -->
+                            <div class="adm-form-section" style="margin-top: 2rem;">
+                                <h4 class="adm-section-title"><i class="fa-solid fa-clock-rotate-left" style="color:#ef4444;"></i> Import History & Rollback</h4>
+                                <div class="adm-list-panel">
+                                    <div class="adm-list-scroll" style="max-height: 300px;" id="admin-uploads-list-box">
+                                        <div class="adm-loading"><div class="adm-spinner"></div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                </div>
+            </div>
+
+            <!-- ════════════════════════════════ -->
+            <!-- SUBTAB: ML AUDIT PANEL          -->
+            <!-- ════════════════════════════════ -->
+            <div class="admin-subtab-content hide" id="admin-sub-mlaudit">
+                <div class="grid-card">
+                    <h2><i class="fa-solid fa-brain" style="color:#6366f1;"></i> ML Batch Prediction Audit</h2>
+                    <p class="adm-section-desc">Run the machine learning prediction engine on any subject to audit current student risk distributions. Override class assignment filters to evaluate cross-department data.</p>
+
+                    <!-- Audit Controls -->
+                    <div class="audit-controls-row">
+                        <div class="audit-control-group">
+                            <label class="audit-label"><i class="fa-solid fa-calendar-days"></i> Select Semester</label>
+                            <select id="audit-sem-select" class="adm-input mb-0">
+                                <option value="" disabled selected>-- Choose Semester --</option>
+                            </select>
+                        </div>
+                        <div class="audit-control-group" style="justify-content:flex-end;align-items:flex-end;">
+                            <button id="run-audit-btn" class="adm-submit-btn btn-indigo" disabled style="margin:0;padding:0.65rem 1.5rem;">
+                                <i class="fa-solid fa-play"></i> Run Audit
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Loading State -->
+                    <div id="audit-loading-state" class="audit-loading-state hide">
+                        <div class="adm-spinner"></div>
+                        <span>Running ML predictions...</span>
+                    </div>
+
+                    <!-- Summary Ribbon (shown after run) -->
+                    <div id="audit-summary-ribbon" class="audit-summary-ribbon hide">
+                        <div class="audit-summary-card audit-green">
+                            <div class="audit-summary-num" id="audit-green-count">0</div>
+                            <div class="audit-summary-label">🟢 Safe Zone</div>
+                        </div>
+                        <div class="audit-summary-card audit-yellow">
+                            <div class="audit-summary-num" id="audit-yellow-count">0</div>
+                            <div class="audit-summary-label">🟡 Watch Zone</div>
+                        </div>
+                        <div class="audit-summary-card audit-red">
+                            <div class="audit-summary-num" id="audit-red-count">0</div>
+                            <div class="audit-summary-label">🔴 Critical Zone</div>
+                        </div>
+                        <div class="audit-summary-card audit-avg">
+                            <div class="audit-summary-num" id="audit-avg-score">--</div>
+                            <div class="audit-summary-label">📊 Avg Score</div>
+                        </div>
+                    </div>
+
+                    <!-- Results Table -->
+                    <div id="audit-results-card" class="hide">
+                        <div class="audit-table-header-row">
+                            <h4>
+                                <i class="fa-solid fa-table" style="color:#10b981;margin-right:6px;"></i>
+                                Prediction Results <span id="audit-total-badge" class="audit-total-badge"></span>
+                            </h4>
+                            <div class="audit-filter-row">
+                                <label style="font-size:0.82rem;font-weight:600;color:#64748b;">Filter:</label>
+                                <select id="audit-tier-filter" class="adm-input mb-0" onchange="filterAuditTable()" style="width:auto;padding:0.35rem 0.6rem;font-size:0.82rem;">
+                                    <option value="all">All Tiers</option>
+                                    <option value="Green">🟢 Safe Zone</option>
+                                    <option value="Yellow">🟡 Watch Zone</option>
+                                    <option value="Red">🔴 Critical</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="audit-table-scroll">
+                            <table class="audit-results-table">
+                                <thead>
+                                    <tr>
+                                        <th>Student ID</th>
+                                        <th>Name</th>
+                                        <th>Overall Attendance</th>
+                                        <th>Predicted Score</th>
+                                        <th>Risk Tier</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-results-tbody">
+                                    <tr><td colspan="10" class="audit-empty-row">No data loaded.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- /tab-admin -->
+    </main>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- STUDENT PROFILE MODAL             -->
+<!-- ═══════════════════════════════════ -->
+<div id="student-modal" class="modal-overlay hide">
+    <div class="modal-card">
+        <button class="modal-close" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-header">
+            <div class="modal-avatar" id="modal-avatar"><i class="fa-solid fa-user-graduate"></i></div>
+            <div class="modal-title">
+                <h2 id="modal-student-name">Student Name</h2>
+                <p id="modal-student-meta">MCA • Semester 3 • Machine Learning</p>
+            </div>
+            <div class="modal-score-badge" id="modal-score-badge">
+                <span id="modal-predicted-score">--</span>
+                <small>Predicted Score</small>
+            </div>
+        </div>
+        <div class="modal-body">
+            <div class="stats-grid">
+                <div class="stat-item"><i class="fa-solid fa-user-clock"></i><span id="stat-attendance">--</span><small>Attendance %</small></div>
+                <div class="stat-item"><i class="fa-solid fa-book-open"></i><span id="stat-study">--</span><small>Study Hrs/Week</small></div>
+                <div class="stat-item"><i class="fa-solid fa-flask"></i><span id="stat-lab">--</span><small>Lab Marks /48</small></div>
+                <div class="stat-item"><i class="fa-solid fa-pen-to-square"></i><span id="stat-theory">--</span><small>Theory Marks /48</small></div>
+                <div class="stat-item"><i class="fa-solid fa-star"></i><span id="stat-sem1">--</span><small>Sem 1 GPA</small></div>
+                <div class="stat-item"><i class="fa-solid fa-star-half-stroke"></i><span id="stat-sem2">--</span><small>Sem 2 GPA</small></div>
+                <div class="stat-item"><i class="fa-solid fa-laptop-code"></i><span id="stat-platform">--</span><small>Platform Score</small></div>
+                <div class="stat-item"><i class="fa-solid fa-certificate"></i><span id="stat-certs">--</span><small>Certifications</small></div>
+            </div>
+            <div class="modal-charts-row">
+                <div class="radar-container">
+                    <h4><i class="fa-solid fa-radar"></i> Performance Radar</h4>
+                    <div style="height:240px;position:relative;"><canvas id="radarChart"></canvas></div>
+                </div>
+                <div class="modal-insights">
+                    <h4><i class="fa-solid fa-lightbulb"></i> AI Analysis</h4>
+                    <div class="strength-card">
+                        <div class="strength-label green"><i class="fa-solid fa-arrow-trend-up"></i> Strongest Area</div>
+                        <p id="modal-strength">--</p>
+                    </div>
+                    <div class="strength-card">
+                        <div class="strength-label red"><i class="fa-solid fa-arrow-trend-down"></i> Area to Improve</div>
+                        <p id="modal-weakness">--</p>
+                    </div>
+                    <div class="weakness-advice-box">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <p id="modal-advice">--</p>
+                    </div>
+                    <div class="gpa-trend">
+                        <h4><i class="fa-solid fa-chart-line"></i> GPA Trend</h4>
+                        <canvas id="gpaChart" height="80"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer-actions">
+                <button class="btn-primary" id="modal-simulate-btn" onclick="closeModal()">
+                    <i class="fa-solid fa-microchip"></i> Sync with Simulator
+                </button>
+                <div class="extra-badges">
+                    <span class="badge-pill" id="modal-hackathon"></span>
+                    <span class="badge-pill red" id="modal-backlogs"></span>
+                    <span class="badge-pill purple" id="modal-ug"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- EDIT CIE / ATTENDANCE MODAL       -->
+<!-- ═══════════════════════════════════ -->
+<div id="edit-metrics-modal" class="modal-overlay hide">
+    <div class="modal-card" style="max-width:450px;">
+        <button class="modal-close" onclick="closeEditModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-header">
+            <div class="modal-avatar" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5;">
+                <i class="fa-solid fa-pen-to-square"></i>
+            </div>
+            <div class="modal-title">
+                <h2 id="edit-modal-student-name">Edit CIE &amp; Attendance</h2>
+                <p id="edit-modal-student-meta">Student ID: --</p>
+            </div>
+        </div>
+        <div class="modal-body" style="padding-top:1rem;">
+            <form id="edit-metrics-form">
+                <input type="hidden" id="edit-student-id">
+                <div style="display:flex; gap:1rem;">
+                    <div class="input-group" style="flex:1;">
+                        <label><i class="fa-solid fa-user-clock"></i> Attended Classes</label>
+                        <input type="number" id="edit-attended" min="0" required>
+                    </div>
+                    <div class="input-group" style="flex:1;">
+                        <label><i class="fa-solid fa-building-columns"></i> Total Classes</label>
+                        <input type="number" id="edit-total-classes" min="0" required>
+                    </div>
+                </div>
+                <div style="display:flex; gap:1rem;">
+                    <div class="input-group" style="flex:1;">
+                        <label><i class="fa-solid fa-file-pen"></i> CIE 1 Marks</label>
+                        <input type="number" id="edit-cie1" min="0" max="50" step="0.1" required>
+                    </div>
+                    <div class="input-group" style="flex:1;">
+                        <label><i class="fa-solid fa-file-pen"></i> CIE 2 Marks</label>
+                        <input type="number" id="edit-cie2" min="0" max="50" step="0.1">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-primary" style="background:#10b981;">
+                    <i class="fa-solid fa-save"></i> Save CIE &amp; Attendance
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- COLUMN MAPPER MODAL               -->
+<!-- ═══════════════════════════════════ -->
+<div id="column-mapper-modal" class="modal-overlay hide">
+    <div class="modal-card" style="max-width:550px;">
+        <button class="modal-close" onclick="closeMapperModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-header">
+            <div class="modal-avatar" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5;">
+                <i class="fa-solid fa-table-columns"></i>
+            </div>
+            <div class="modal-title">
+                <h2>Map CSV Columns</h2>
+                <p>Match your file's columns to the system requirements</p>
+            </div>
+        </div>
+        <div class="modal-body" style="padding-top:1rem;">
+            <form id="column-mapper-form">
+                <div class="input-group">
+                    <label>Roll Number / Student ID <span style="color:red">*</span></label>
+                    <select id="map-rollno" class="adm-input" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Student Name <span style="color:red">*</span></label>
+                    <select id="map-name" class="adm-input" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Semester (1-4) <span style="color:red">*</span></label>
+                    <select id="map-semester" class="adm-input" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Previous Score (UG % or GPA) <span style="color:red">*</span></label>
+                    <select id="map-prev-score" class="adm-input" required></select>
+                </div>
+                <div class="input-group">
+                    <label>Weekly Study Hours <span style="color:red">*</span></label>
+                    <select id="map-study-hours" class="adm-input" required></select>
+                </div>
+                
+                <button type="submit" id="btn-confirm-mapping" class="btn-primary" style="background:#10b981; margin-top: 1rem;">
+                    <i class="fa-solid fa-cloud-arrow-up"></i> Confirm Mapping &amp; Upload
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- EDIT TEACHER MODAL                -->
+<!-- (IDs match updated main.js)       -->
+<!-- ═══════════════════════════════════ -->
+<div id="teacher-edit-modal" class="modal-overlay hide">
+    <div class="modal-card" style="max-width:480px;">
+        <button class="modal-close" onclick="closeTeacherEditModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-header">
+            <div class="modal-avatar" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5;">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="modal-title">
+                <h2>Edit Faculty Profile</h2>
+                <p id="edit-teacher-modal-meta">Editing Faculty ID: --</p>
+            </div>
+        </div>
+        <div class="modal-body" style="padding-top:1rem;">
+            <form id="teacher-edit-form">
+                <input type="hidden" id="edit-teacher-id">
+                <input type="hidden" id="edit-teacher-user-id">
+                <div class="input-group">
+                    <label><i class="fa-solid fa-user"></i> Full Name</label>
+                    <input type="text" id="edit-teacher-name" required placeholder="Full professional name">
+                </div>
+                <div class="input-group">
+                    <label><i class="fa-solid fa-building"></i> Department</label>
+                    <input type="text" id="edit-teacher-dept" required placeholder="Department">
+                </div>
+                <button type="submit" class="btn-primary" style="background:#10b981;">
+                    <i class="fa-solid fa-save"></i> Save Changes
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════════════════════════════ -->
+<!-- PEER STUDY GROUPS MODAL             -->
+<!-- ═══════════════════════════════════ -->
+<div id="cluster-modal" class="modal-overlay hide">
+    <div class="modal-card" style="max-width:900px; width: 90%;">
+        <button class="modal-close" onclick="closeClusterModal()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="modal-header">
+            <div class="modal-avatar" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe);color:#4f46e5;">
+                <i class="fa-solid fa-users-viewfinder"></i>
+            </div>
+            <div class="modal-title">
+                <h2>AI Peer Study Groups</h2>
+                <p>K-Means Clustering: Grouping students to optimize collaborative learning</p>
+            </div>
+        </div>
+        <div class="modal-body" style="padding-top:1rem;">
+            <div id="cluster-loader" class="hide" style="text-align: center; padding: 2rem;">
+                <i class="fa-solid fa-circle-notch fa-spin fa-2x"></i>
+                <p style="margin-top: 1rem;">Running K-Means Clustering Algorithm...</p>
+            </div>
+            <div id="cluster-content" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <!-- Columns injected by JS -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="js/main.js?v=13"></script>
+</body>
+</html>

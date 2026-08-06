@@ -1,0 +1,71 @@
+# EduPulse Student Performance Prediction & Simulation Plan
+
+This plan details the implementation of the student performance prediction system for **EduPulse**. It outlines the migration of the database schema to support all machine learning features, bug fixes in the batch prediction logic, and the creation of a Live Intervention Simulator with Real-Time Trajectory Graphs.
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Database Schema Update**: The current database table `student_records` has only 6 columns, whereas the trained Random Forest model requires 15 features to make predictions. We will recreate the `student_records` table to support all 17 features.
+> We will preserve your existing `users`, `teachers`, `subjects`, and `class_assignments` tables so that all your login configurations and assignments remain intact!
+> We will write a custom migration script that loads records from `dataset/student_data.csv` and maps the CSV data to your database's actual subjects and teachers.
+
+> [!TIP]
+> **Intervention Simulator Logic**: The simulator advice engine will find the minimum increments in attendance and study hours needed to raise an underperforming student's score to a passing threshold (e.g., 40%) or a target score using the model's prediction parameters.
+
+## Open Questions
+
+There are no major open questions, but we will make sure to guide you **step-by-step**, waiting for your confirmation after each step is implemented and verified.
+
+---
+
+## Proposed Changes
+
+### Database Migration
+
+#### [MODIFY] [seed_db.py](file:///c:/Users/LENOVO/Desktop/EduPulse1/backend/seed_db.py)
+- Create a migration function that drops the current 6-column `student_records` table and creates the 18-column table structure.
+- Populate `student_records` from the `student_data.csv` dataset, mapping the subjects to the existing database subjects.
+- Keep the existing `users` and `teachers` tables intact to preserve your test logins.
+
+---
+
+### Backend Logic
+
+#### [MODIFY] [app.py](file:///c:/Users/LENOVO/Desktop/EduPulse1/backend/app.py)
+- Update `/api/predict/batch` to fetch all 15 required features from the database for the students enrolled in the selected subject.
+- Format the data into a pandas DataFrame (with correct header names) before passing it to `ml_pipeline.predict()`.
+- Adjust risk classification tiers: Green (>= 80%), Yellow (50% - 79.9%), Red (< 50%).
+- Add a new route `/api/predict/simulate` that accepts simulated feature modifications (e.g. weekly study hours, attendance, internals) and returns the updated prediction score.
+- Add an optimization engine within `/api/predict/simulate` or as a separate endpoint that calculates the precise recommendations (e.g., "increase attendance by X% and study hours by Y hours/week") to achieve a target score.
+
+---
+
+### Frontend Interface
+
+#### [MODIFY] [index.html](file:///c:/Users/LENOVO/Desktop/EduPulse1/frontend/index.html)
+- Add interactive sliders to the Live Intervention Simulator panel (e.g., Attendance, Study Hours, Internals).
+- Ensure clean structure for displaying both simulated values and system-generated advice cards.
+- Add Google Fonts (e.g. *Outfit* or *Inter*) and import Chart.js for trajectory graphs.
+
+#### [MODIFY] [style.css](file:///c:/Users/LENOVO/Desktop/EduPulse1/frontend/css/style.css)
+- Revamp the design system with rich dark modes/gradients and glassmorphic overlays.
+- Ensure colors match the required heatmap logic (Green >= 80%, Yellow 50-79%, Red < 50%).
+- Define styling for simulator sliders, custom action buttons, hover micro-animations, and clean layout splits.
+
+#### [MODIFY] [main.js](file:///c:/Users/LENOVO/Desktop/EduPulse1/frontend/js/main.js)
+- Fix the risk tier casing issue where CSS expected `.student-cell-card.Green` but JS passed lowercase strings.
+- Implement sliders' event handlers to run live prediction requests to `/api/predict/simulate` on-change.
+- Update the Chart.js line graph dynamically as values change, showing a line trajectory from the baseline to the simulated outcome.
+- Render the recommended advice dynamically from the optimization API response.
+
+---
+
+## Verification Plan
+
+### Automated Tests
+- We will run a python test script to verify that the prediction pipeline accepts database records and produces scores.
+- Command: `python -c "import requests; print(requests.get('http://127.0.0.1:5000/api/predict/batch?subject_id=14').json())"` (verifying batch prediction).
+
+### Manual Verification
+- We will start the Flask server locally.
+- We will open the frontend dashboard in the browser, click on a red-tier student, adjust the attendance/study hours sliders, and verify that the trajectory line graph updates dynamically in real-time, displaying advice on how to pass.

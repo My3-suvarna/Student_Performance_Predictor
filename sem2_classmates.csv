@@ -1,0 +1,11 @@
+Student_ID,Student_Name,UG_Specialization,UG_Percentage,Entrance_Score,Semester,Subject_Name,Sem1_GPA,Sem2_GPA,Attendance_Percentage,Weekly_Study_Hours,Platform_Engagement_Score,Hackathon_Participation,Certifications_Count,Backlog_History,Lab_Internal_Marks,Theory_Internal_Marks
+MCA2_001,Adithya Sharma,BCA,72.5,78,2,Data Structures,7.4,0,85,12,350,1,1,0,38,36
+MCA2_002,Prajwal Patel,BSc IT,68,71.5,2,Data Structures,6.8,0,75.5,8,210,0,0,1,32,30
+MCA2_003,Ranjith  Verma,BCA,81,85,2,Data Structures,8.2,0,92,15,500,2,3,0,45,42
+MCA2_004,Sameeksha Iyer,BSc CS,75.5,79,2,Data Structures,7.6,0,88,10,410,1,2,0,40,39
+MCA2_005,Vinay Singh,BCA,62,65,2,Data Structures,6.1,0,65,6,150,0,0,2,25,28
+MCA2_006,Nikhil Gupta,BCA,78,82,2,Data Structures,7.9,0,89.5,14,480,1,1,0,43,41
+MCA2_007,Reshma Desai,BSc IT,70.5,74,2,Data Structures,7.1,0,78,9,280,0,1,0,34,33
+MCA2_008,chaithra Nair,BCA,85,88.5,2,Data Structures,8.6,0,95,18,600,3,4,0,48,46
+MCA2_009,Smrithi Malhotra,BSc CS,66.5,70,2,Data Structures,6.5,0,72,7,190,0,0,1,30,29
+MCA2_010,kishor Reddy,BCA,74,77.5,2,Data Structures,7.5,0,82.5,11,320,1,0,0,37,35
