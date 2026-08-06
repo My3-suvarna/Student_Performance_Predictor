@@ -1,4 +1,4 @@
-# EduPulse 2 — Student Performance Analytics
+# EduPulse — Student Performance Analytics
 
 EduPulse is an AI-powered student performance prediction and intervention system designed for educators. It enables faculty and administrators to track academic progress, identify students at risk, and make data-driven decisions to support student success.
 
